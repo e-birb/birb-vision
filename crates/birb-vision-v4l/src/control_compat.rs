@@ -67,7 +67,7 @@ pub fn parse(control: v4l::control::Description) -> Option<Node> {
             // TODO
             None
         },
-        Type::Area => {
+        Type::Area | Type::Unknown(_) => {
             // TODO
             None
         },

@@ -64,7 +64,7 @@ impl V4lDevice {
             properties.insert(node.id.clone(), node);
         }
 
-        for control in dev.query_controls().unwrap() {
+        for control in dev.query_controls()? {
             let Some(node) = control_compat::parse(control) else {
                 continue;
             };

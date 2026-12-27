@@ -11,4 +11,4 @@ log = "0.4.22"
 #async-trait = "0.1.81"
 
 [target.'cfg(target_os = "linux")'.dependencies]
-v4l = "0.14.0"
+v4l = { git = "https://github.com/raymanfx/libv4l-rs", rev = "6d171419c18659b54a6570a1294c047a8d704548" }
