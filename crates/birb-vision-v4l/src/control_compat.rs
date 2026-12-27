@@ -2,7 +2,7 @@ use birb_vision_core::{anyhow::anyhow, BoolProperty, CommandProperty, DeviceResu
 use v4l::control::{MenuItem, Type, Value};
 
 
-pub fn parse(control: v4l::control::Description) -> Option<Node> {
+pub fn parse(control: &v4l::control::Description) -> Option<Node> {
     let id = control.id as i32;
     let node: Option<Node> = match control.typ {
         Type::Integer | Type::Integer64 => {

@@ -23,6 +23,7 @@ pub struct V4lDevice {
     //_marker: *mut (),
 
     properties: HashMap<NodeId, Node>,
+    controls: HashMap<u32, v4l::control::Description>,
     all_properties: Vec<NodeId>,
 }
 
@@ -64,10 +65,12 @@ impl V4lDevice {
             properties.insert(node.id.clone(), node);
         }
 
+        let mut controls = HashMap::new();
         for control in dev.query_controls()? {
-            let Some(node) = control_compat::parse(control) else {
+            let Some(node) = control_compat::parse(&control) else {
                 continue;
             };
+            controls.insert(control.id, control);
             all_properties.push(node.id.clone());
             let prev = properties.insert(node.id.clone(), node);
             if let Some(_) = prev {
@@ -85,6 +88,7 @@ impl V4lDevice {
             stream: Mutex::new(None),
             //_marker: std::ptr::null_mut(),
             properties,
+            controls,
             all_properties,
         })
     }
@@ -122,9 +126,11 @@ impl CameraDevice for V4lDevice {
         }
 
         // read the value from the device
+        let control_id = *id.as_i32().ok_or(InvalidNodeId)? as u32;
+        let description = self.controls.get(&control_id).ok_or(InvalidNodeId)?;
         let value = self.dev
             .lock().unwrap()
-            .control(*id.as_i32().ok_or(InvalidNodeId)? as _)?
+            .control(description)?
             .value;
 
         control_compat::node_value_to_property_state(node, value)
